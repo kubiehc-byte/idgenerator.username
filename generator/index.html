@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ID Generator Pro | Security Suite</title>
+    <style>
+        :root {
+            --bg-1: #f0f4f8;
+            --bg-2: #e5eef9;
+            --card: #ffffff;
+            --text-main: #1e293b;
+            --text-sub: #64748b;
+            --accent: #3b82f6;
+            --border: #e2e8f0;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --success: #10b981;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: linear-gradient(-45deg, #f0f4f8, #e5eef9, #fdf2f8, #f0fdf4);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            background: var(--card);
+            width: 100%;
+            max-width: 500px;
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border);
+        }
+
+        header { margin-bottom: 30px; }
+        h1 { font-size: 1.6rem; margin: 0; font-weight: 800; letter-spacing: -0.025em; }
+        .badge { background: var(--accent); color: white; font-size: 0.7rem; padding: 2px 8px; border-radius: 20px; vertical-align: middle; }
+
+        .group { margin-bottom: 25px; }
+        .label-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .label { font-size: 0.75rem; font-weight: 700; color: var(--text-sub); text-transform: uppercase; letter-spacing: 0.05em; }
+
+        .output-field {
+            background: #f8fafc;
+            padding: 18px;
+            border-radius: 12px;
+            font-family: 'SFMono-Regular', Consolas, monospace;
+            font-size: 1.2rem;
+            border: 2px solid var(--border);
+            cursor: pointer;
+            text-align: center;
+            transition: 0.2s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .output-field:hover { border-color: var(--accent); background: white; }
+
+        /* Stärkebalken */
+        .strength-meter {
+            height: 4px;
+            width: 0%;
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            transition: all 0.4s ease;
+            background: var(--danger);
+        }
+
+        .controls { display: flex; flex-direction: column; gap: 12px; margin-top: 15px; }
+        .toggle-row { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; cursor: pointer; }
+
+        button {
+            background: var(--text-main);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.1s;
+        }
+
+        button:active { transform: scale(0.98); }
+
+        input[type=range] { width: 100%; accent-color: var(--accent); cursor: pointer; }
+
+        .ad-wrapper {
+            margin-top: 40px;
+            border-radius: 16px;
+            background: rgba(255,255,255,0.5);
+            padding: 10px;
+            border: 1px solid var(--border);
+        }
+
+        #toast {
+            position: fixed;
+            top: 20px;
+            background: #1e293b;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 50px;
+            display: none;
+            font-weight: 600;
+            box-shadow: 0 10px 15px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>ID Generator <span class="badge">PRO</span></h1>
+    </header>
+
+    <div class="group">
+        <span class="label">Username</span>
+        <div class="output-field" id="user-out" onclick="copy('user-out')">Generiere...</div>
+        <button onclick="genUser()" style="margin-top:10px; background: #6366f1;">Name ändern</button>
+    </div>
+
+    <hr style="border: 0; border-top: 1px solid var(--border); margin: 30px 0;">
+
+    <div class="group">
+        <div class="label-row">
+            <span class="label">Passwort</span>
+            <span id="strength-label" style="font-size: 0.7rem; font-weight: 800;">CHECK...</span>
+        </div>
+        <div class="output-field" id="pass-out" onclick="copy('pass-out')">
+            Generiere...
+            <div id="strength-bar" class="strength-meter"></div>
+        </div>
+        
+        <div class="controls">
+            <div class="label-row" style="margin: 5px 0 0 0;">
+                <span class="label">Länge: <span id="l-txt">16</span></span>
+            </div>
+            <input type="range" id="l-val" min="6" max="40" value="16" oninput="updateUI()">
+            
+            <label class="toggle-row">
+                <input type="checkbox" id="use-special" checked onchange="genPass()">
+                <span>Sonderzeichen verwenden</span>
+            </label>
+        </div>
+        
+        <button onclick="genPass()" style="margin-top: 15px;">Passwort generieren</button>
+    </div>
+</div>
+
+<div class="ad-wrapper">
+    <ins class="adsbygoogle"
+         style="display:inline-block;width:300px;height:250px"
+         data-ad-client="ca-pub-1535849924238614"
+         data-ad-slot="3520893555"></ins>
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1535849924238614" crossorigin="anonymous"></script>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+</div>
+
+<div id="toast">Kopiert!</div>
+
+<script>
+    const adj = ["Pure", "Swift", "Epic", "Nova", "Cool", "Zen", "Sky", "Neon", "Elite", "Bold"];
+    const obj = ["Mind", "User", "Flow", "Key", "Base", "Node", "Link", "Dash", "Core", "Point"];
+
+    function genUser() {
+        const r1 = adj[Math.floor(Math.random()*adj.length)];
+        const r2 = obj[Math.floor(Math.random()*obj.length)];
+        const n = Math.floor(Math.random()*999);
+        document.getElementById('user-out').innerText = r1 + r2 + n;
+    }
+
+    function genPass() {
+        const len = document.getElementById('l-val').value;
+        const special = document.getElementById('use-special').checked;
+        let chars = "abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        if (special) chars += "!@#$%&*+-=?_";
+        
+        let res = "";
+        for(let i=0; i<len; i++) res += chars.charAt(Math.floor(Math.random()*chars.length));
+        
+        document.getElementById('pass-out').innerText = res;
+        checkStrength(res, len, special);
+    }
+
+    function checkStrength(p, len, spec) {
+        const bar = document.getElementById('strength-bar');
+        const lbl = document.getElementById('strength-label');
+        let score = len;
+        if (spec) score += 5;
+        if (len > 12) score += 5;
+
+        if (score < 14) {
+            bar.style.width = "33%"; bar.style.background = "#ef4444";
+            lbl.innerText = "SCHWACH"; lbl.style.color = "#ef4444";
+        } else if (score < 22) {
+            bar.style.width = "66%"; bar.style.background = "#f59e0b";
+            lbl.innerText = "MITTEL"; lbl.style.color = "#f59e0b";
+        } else {
+            bar.style.width = "100%"; bar.style.background = "#10b981";
+            lbl.innerText = "SICHER"; lbl.style.color = "#10b981";
+        }
+    }
+
+    function updateUI() {
+        document.getElementById('l-txt').innerText = document.getElementById('l-val').value;
+        genPass();
+    }
+
+    function copy(id) {
+        const t = document.getElementById(id).innerText;
+        navigator.clipboard.writeText(t).then(() => {
+            const toast = document.getElementById('toast');
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 2000);
+        });
+    }
+
+    window.onload = () => { genUser(); genPass(); };
+</script>
+
+</body>
+</html>
